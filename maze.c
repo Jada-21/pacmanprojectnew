@@ -1,33 +1,73 @@
 #include <locale.h>
 #include <wchar.h>
 #include <ncurses.h>
+#include <time.h>
+#include <stdlib.h>
 
-#define HEIGHT 10
-#define WIDTH 19
+#define HEIGHT 14
+#define WIDTH 25
+#define POWERPELLET 4
 
 //1 index wide maze with walls and pellets
 wchar_t maze[HEIGHT][WIDTH + 1] = {
-    L"┌────────┬────────┐",
-    L"│........│........│",
-    L"│.────...│...────.│",
-    L"│.................│",
-    L"│..───.──┬─.───...│",
-    L"│........│........│",
-    L"│.────...│...────.│",
-    L"│.................│",
-    L"│........│........│",
-    L"└────────┴────────┘"
+    L"┌───────────┬───────────┐",
+    L"│...........│...........│",
+    L"│.┌───┐.┌─┐.│.┌─┐.┌───┐.│",
+    L"│.└───┘.└─┘.│.└─┘.└───┘.│",
+    L"│.......................│",
+    L"│.┌┐....┌──   ──┐....┌┐.│",
+    L"│.││....│       │....││.│",
+    L"│.││....│       │....││.│",
+    L"│.└┘....└───────┘....└┘.│",
+    L"│.......................│",
+    L"│.┌───┐.┌───────┐.┌───┐.│",
+    L"│.└───┘.└───┬───┘.└───┘.│",
+    L"│...........│...........│",
+    L"└───────────┴───────────┘"
 };
 
+//heart power ups
+wchar_t heart[POWERPELLET] = {
+    L'♥',
+    L'♥',
+    L'♥',
+    L'♥'
+};
+
+int isheart(wchar_t c) { //checks if heart emoji
+    for (int i = 0; i < POWERPELLET; i++) {
+        if (c == heart[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void spawnpowerups(void) { //spawns heart power ups 
+    int spawn = 0;
+    while (spawn < POWERPELLET) {
+        int x = rand() % HEIGHT;
+        int y = rand() % WIDTH;
+        if (maze[x][y] == L'.' && !(y == 1 && x == 1)) { //if the random position = pellet, replace with power up
+            maze[x][y] = heart[spawn];
+            spawn++;
+        }
+    }
+}
+
 int main(void) {
-    setlocale(LC_ALL, ""); // needed for the emojis
+    setlocale(LC_ALL, ""); // needed for unicode emojis, walls and hearts 
+    srand(time(NULL)); //random num generator to spawn power ups
+    spawnpowerups(); //spawns power ups
+
     initscr();
-    curs_set(0); //blinking cursor
+    curs_set(0); //hides cursor
 
     start_color(); 
     use_default_colors();  //Keeps terminals current background
     init_pair(1, COLOR_BLUE, -1); // blue for walls
     init_pair(2, COLOR_YELLOW, -1);  // yellow pellets
+    init_pair(3, COLOR_RED, -1); // red for power ups
 
     //draws out maze
     for (int i = 0; i < HEIGHT; i++) {
@@ -36,16 +76,20 @@ int main(void) {
                 attron(COLOR_PAIR(2));// pellets
                 mvprintw(i, j, "%lc", maze[i][j]); //prints character
                 attroff(COLOR_PAIR(2)); //turns off color pairs
-            } else {
-                attron(COLOR_PAIR(1)); // if it is not a pellet, its a wall so color it blue
+            } else if (isheart(maze[i][j])) { //if its a power up color it red
+                attron(COLOR_PAIR(3)); // power ups
+                mvprintw(i, j, "%lc", maze[i][j]); //prints character
+                attroff(COLOR_PAIR(3)); //turns off color pairs
+            }
+            else { //if its a wall color it blue
+                attron(COLOR_PAIR(1)); // walls
                 mvprintw(i, j, "%lc", maze[i][j]); //prints character
                 attroff(COLOR_PAIR(1)); //turns off color pairs
             }
         }
     }
 
-    // Draws the emoji 
-    mvprintw(1, 1, "\U0001F63A");
+    mvprintw(1, 1, "\U0001f63a"); // prints the cat at the top left corner of the maze
 
     refresh();
     getch();
