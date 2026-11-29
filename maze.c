@@ -55,6 +55,19 @@ void spawnpowerups(void) { //spawns heart power ups
     }
 }
 
+void title_screen(void) {
+    clear();
+
+    attron(COLOR_PAIR(2) | A_BOLD); 
+    mvprintw(4, 6, " \U0001f604 \U0001f604 PAC-CAT \U0001f604 \U0001f604");
+    mvprintw(9, 4, "Press any key to start...");
+    attroff(COLOR_PAIR(2) | A_BOLD);
+    refresh();
+
+    getch(); // waits for user input before starting the game
+    clear(); 
+}
+
 int main(void) {
     setlocale(LC_ALL, ""); // needed for unicode emojis, walls and hearts 
     srand(time(NULL)); //random num generator to spawn power ups
@@ -68,6 +81,8 @@ int main(void) {
     init_pair(1, COLOR_BLUE, -1); // blue for walls
     init_pair(2, COLOR_YELLOW, -1);  // yellow pellets
     init_pair(3, COLOR_RED, -1); // red for power ups
+
+    title_screen();
 
     //draws out maze
     for (int i = 0; i < HEIGHT; i++) {
@@ -90,6 +105,7 @@ int main(void) {
     }
 
     mvprintw(1, 1, "\U0001f63a"); // prints the cat at the top left corner of the maze
+
 
     refresh();
     getch();
