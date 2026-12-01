@@ -6,6 +6,7 @@
 int main() {
     int y = 10, x = 10; //initial points in the therminal
     char key;           //input keys
+    char kitty[] = {"\U0001f63a"};
 
     setlocale(LC_ALL, "");//emoji handler
     initscr();            //starts curses
@@ -17,7 +18,7 @@ int main() {
     //mvprintw(1, 1, "\U0001f63a");
 
     move(y, x);
-    addstr("\U0001f63a");
+    addstr(kitty);
     refresh();//adds initial emoji to x, y coord
 
     while ((key = getch()) != 'x') {
@@ -33,7 +34,7 @@ int main() {
         }//update coordinates based on input
 
         move(y, x);
-        addstr("\U0001f63a");
+        addstr(kitty);
         refresh();
         //redraw emoji at new x and y coord
     }
