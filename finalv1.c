@@ -5,8 +5,8 @@
 #include <time.h>
 #include <stdlib.h>
 
-#define ROWS 20
-#define COLS 20
+#define ROWS 14
+#define COLS 25
 #define POWERPELLET 4 //number of power ups to spawn
 #define HEART L'♥' //heart symbol for power up
 #define NUM_DOGS 4
@@ -15,28 +15,23 @@
 
 //gcc finalv1.c -lncursesw -o execute && ./execute      <<<---- to run
 
+//1 index wide maze with walls and pellets
 wchar_t maze[ROWS][COLS + 1] = {
-    L"┌──────────────────┐",
-    L"│ ................ │",
-    L"│.┌──┐.┌────┐.┌──┐.│",
-    L"│.└──┘.└────┘.└──┘.│",
-    L"│..................│",
-    L"│.┌──┐.┌┐..┌┐.┌──┐.│",
-    L"│.└──┘.││..││.└──┘.│",
-    L"│......││..││......│",
-    L"│.┌──┐.└┘..└┘.┌──┐.│",
-    L"│.│  │.┌─  ─┐.│  │.│",
-    L"│.└──┘.│    │.└──┘.│",
-    L"│......│    │......│",
-    L"│.┌──┐.└────┘.┌──┐.│",
-    L"│.└──┘........└──┘.│",
-    L"│.┌───┐......┌───┐.│",
-    L"│.└───┘..┌┐..└───┘.│",
-    L"│.┌──┐...││...┌──┐.│",
-    L"│.└──┘..┌┘└┐..└──┘.│",
-    L"│..................│",
-    L"└──────────────────┘"
-};
+    L"┌───────────┬───────────┐",
+    L"│...........│...........│",
+    L"│.┌───┐.┌─┐.│.┌─┐.┌───┐.│",
+    L"│.└───┘.└─┘.│.└─┘.└───┘.│",
+    L"│.......................│",
+    L"│.┌┐....┌──   ──┐....┌┐.│",
+    L"│.││....│       │....││.│",
+    L"│.││....│       │....││.│",
+    L"│.└┘....└───────┘....└┘.│",
+    L"│.......................│",
+    L"│.┌───┐.┌───────┐.┌───┐.│",
+    L"│.└───┘.└───┬───┘.└───┘.│",
+    L"│...........│...........│",
+    L"└───────────┴───────────┘"
+}; //L stands for wide char
 
 //function to handle collision with walls
 int is_wall(int y, int x) {
@@ -64,7 +59,7 @@ void dog_step(int *gy, int *gx, int cat_y, int cat_x) {
         *gy += sy;                            /* otherwise vertical */
 }
 
-void respawn_dog(int *gy, int *gx, int cat_y, int cat_x) {
+void respawn_dog(int *gy, int *gx, int cat_y, int cat_x) { 
     while (1) {
         int ry = rand() % ROWS;
         int rx = rand() % COLS;
