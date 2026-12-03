@@ -1,3 +1,7 @@
+THE FINAL FILE IS `final.c`
+to run it, print `gcc final.c -lncursesw -o execute && ./execute` in the terminal
+
+
 Pac-Man
 Objective: navigate a maze and eat all Pac-Dots.
 
