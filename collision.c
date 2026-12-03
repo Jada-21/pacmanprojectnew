@@ -9,6 +9,9 @@
 #define COLS 20
 #define POWERPELLET 4 //number of power ups to spawn
 #define HEART L'♥' //heart symbol for power up
+#define NUM_DOGS 4
+#define DOG_SPEED 4 // moves every 4 ticks (400ms with timeout(100))
+
 
 //gcc collision.c -lncursesw -o execute && ./execute       <<<---- to run
 
@@ -35,17 +38,6 @@ wchar_t maze[ROWS][COLS + 1] = {
     L"└──────────────────┘"
 };
 
-int has_pellets_left(void) {
-    for (int i = 0; i < ROWS; i++) {
-        for (int j = 0; j < COLS; j++) {
-            if (maze[i][j] == L'.' || maze[i][j] == HEART) {
-                return 1; // still pellets / hearts left
-            }
-        }
-    }
-    return 0; // all eaten 
-}
-
 //function to handle collision with walls
 int is_wall(int y, int x) {
     if (y < 0 || y >= ROWS || x < 0 || x >= COLS){
@@ -61,6 +53,44 @@ int is_wall(int y, int x) {
             return 0;
     }
 }
+/* step one tile toward the cat's coordinates, never into a wall */
+void dog_step(int *gy, int *gx, int cat_y, int cat_x) {
+    int sx = (cat_x > *gx) - (cat_x < *gx);   /* -1, 0, or 1 */
+    int sy = (cat_y > *gy) - (cat_y < *gy);
+
+    if (sx != 0 && !is_wall(*gy, *gx + sx))
+        *gx += sx;                            /* try horizontal first */
+    else if (sy != 0 && !is_wall(*gy + sy, *gx))
+        *gy += sy;                            /* otherwise vertical */
+}
+
+void spawn_dogs(int gy[], int gx[]) {
+    int count = 0;
+    while (count < NUM_DOGS) {
+        int ry = rand() % ROWS;
+        int rx = rand() % COLS;
+        // random open tile, not on the cat's starting corner
+        if (!is_wall(ry, rx) && !(ry == 1 && rx == 1)) {
+            gy[count] = ry;
+            gx[count] = rx;
+            count++;
+        }
+    }
+}
+
+
+
+int has_pellets_left(void) {
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            if (maze[i][j] == L'.' || maze[i][j] == HEART) {
+                return 1; // still pellets / hearts left
+            }
+        }
+    }
+    return 0; // all eaten 
+}
+
 
 /* Each tile is 2 screen columns: the tile char, then a filler char */
 void draw_tile(int y, int x, int powered) {
@@ -171,6 +201,9 @@ void win_screen(WINDOW *win, int score) {
     wattroff(win, COLOR_PAIR(2) | A_BOLD);
     wrefresh(win);
 
+    napms(300); // brief pause so the screen shows
+    flushinp(); // clears any held movement keys
+
     wgetch(win); // waits for a key press 
 }
 
@@ -184,6 +217,9 @@ void game_over_screen(WINDOW *win, int score) {
     mvwprintw(win, 11, 3, "..PRESS ANY KEY TO EXIT..");
     wattroff(win, COLOR_PAIR(3) | A_BOLD);
     wrefresh(win);
+
+    napms(300); // brief pause so the screen shows
+    flushinp(); // clears any held movement keys
 
     wgetch(win); // waits for key press
 }
@@ -225,6 +261,13 @@ int main(void) {
     const char *cat = "😺";
 
     const char *power_cat = "🐯"; // power up emoji 
+
+    const char *dog = "🐶";
+
+    int gy[NUM_DOGS], gx[NUM_DOGS];
+    int turn = 0;
+    spawn_dogs(gy, gx);
+
 
     int score = 0;
     time_t power_end = 0;
@@ -281,6 +324,50 @@ int main(void) {
                     was_powered = powered;
                 }
             }
+        }
+
+                // Check collision in case the cat walked into a dog
+        for (int i = 0; i < NUM_DOGS; i++) {
+            if (gy[i] == y && gx[i] == x) {
+                if (powered) {
+                    score += 200;
+                    gy[i] = 10;
+                    gx[i] = 8 + i; // respawn in ghost house
+                } else {
+                    game_over = 1;
+                    break;
+                }
+            }
+        }
+        if (game_over) break;
+
+        // MOVEMENT for DOGS (Sam's logic x4)
+        turn++;
+        if (turn % DOG_SPEED == 0) {
+            for (int i = 0; i < NUM_DOGS; i++) {
+                draw_tile(gy[i], gx[i], powered);
+                dog_step(&gy[i], &gx[i], y, x);
+            }
+        }
+
+        // Check collision in case a dog walked into the cat
+        for (int i = 0; i < NUM_DOGS; i++) {
+            if (gy[i] == y && gx[i] == x) {
+                if (powered) {
+                    score += 200;
+                    gy[i] = 10;
+                    gx[i] = 8 + i; // respawn in ghost house
+                } else {
+                    game_over = 1;
+                    break;
+                }
+            }
+        }
+        if (game_over) break;
+
+        // Draw all 4 dogs
+        for (int i = 0; i < NUM_DOGS; i++) {
+            mvaddstr(gy[i], gx[i] * 2, dog);
         }
 
         game_info(score, power_end);
