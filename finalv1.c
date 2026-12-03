@@ -13,7 +13,7 @@
 #define DOG_SPEED 4 // moves every 4 ticks (400ms with timeout(100))
 
 
-//gcc collision.c -lncursesw -o execute && ./execute       <<<---- to run
+//gcc finalv1.c -lncursesw -o execute && ./execute      <<<---- to run
 
 wchar_t maze[ROWS][COLS + 1] = {
     L"┌──────────────────┐",
@@ -73,6 +73,12 @@ void respawn_dog(int *gy, int *gx, int cat_y, int cat_x) {
             *gx = rx;
             break;
         }
+    }
+}
+
+void spawn_dogs(int gy[], int gx[]) {
+    for (int i = 0; i < NUM_DOGS; i++) {
+        respawn_dog(&gy[i], &gx[i], 1, 1);
     }
 }
 
