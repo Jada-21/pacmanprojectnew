@@ -1,32 +1,38 @@
 #define _XOPEN_SOURCE_EXTENDED 1 //this allows wide character support
 #include <wchar.h>// wide character handler
-#include <locale.h>//needed for the emojis!
+#include <locale.h>//needed for  emojis!
 #include <ncurses.h>
 #include <time.h>
 #include <stdlib.h>
 
-#define ROWS 14
-#define COLS 27
-#define POWERPELLET 4
-#define HEART L'♥'
+#define ROWS 20
+#define COLS 20
+#define POWERPELLET 4 //number of power ups to spawn
+#define HEART L'♥' //heart symbol for power up
 
 //gcc collision.c -lncursesw -o execute && ./execute       <<<---- to run
 
 wchar_t maze[ROWS][COLS + 1] = {
-    L"┌───────────┬───────────┐",
-    L"│...........│...........│",
-    L"│.┌───┐.┌─┐.│.┌─┐.┌───┐.│",
-    L"│.└───┘.└─┘.│.└─┘.└───┘.│",
-    L"│.......................│",
-    L"│.┌───┐.┌──   ──┐.┌───┐.│",
-    L"│.│   │.│       │.│   │.│",
-    L"│.│   │.│       │.│   │.│",
-    L"│.└───┘.└───────┘.└───┘.│",
-    L"│.......................│",
-    L"│.┌───┐.┌───────┐.┌───┐.│",
-    L"│.└───┘.└───┬───┘.└───┘.│",
-    L"│...........│...........│",
-    L"└───────────┴───────────┘"
+    L"┌──────────────────┐",
+    L"│ ................ │",
+    L"│.┌──┐.┌────┐.┌──┐.│",
+    L"│.└──┘.└────┘.└──┘.│",
+    L"│..................│",
+    L"│.┌──┐.┌┐..┌┐.┌──┐.│",
+    L"│.└──┘.││..││.└──┘.│",
+    L"│......││..││......│",
+    L"│.┌──┐.└┘..└┘.┌──┐.│",
+    L"│.│  │.┌─  ─┐.│  │.│",
+    L"│.└──┘.│    │.└──┘.│",
+    L"│......│    │......│",
+    L"│.┌──┐.└────┘.┌──┐.│",
+    L"│.└──┘........└──┘.│",
+    L"│.┌───┐......┌───┐.│",
+    L"│.└───┘..┌┐..└───┘.│",
+    L"│.┌──┐...││...┌──┐.│",
+    L"│.└──┘..┌┘└┐..└──┘.│",
+    L"│..................│",
+    L"└──────────────────┘"
 };
 
 int has_pellets_left(void) {
@@ -59,12 +65,12 @@ int is_wall(int y, int x) {
 /* Each tile is 2 screen columns: the tile char, then a filler char */
 void draw_tile(int y, int x, int powered) {
     wchar_t c = maze[y][x];//compinsates for wide char for maze
-    wchar_t f;
+    wchar_t f; //filler char for spacing out the maze
     if (c == L'┌' || c == L'─' || c == L'└' || c == L'┬' || c == L'┴') {
         f = L'─';
     } 
     else{
-    f = L' ';
+    f = L' '; 
     }
     int color = 1; //colors blue 
     if (powered) color = 3; //colors pellets red for whole aaze 
@@ -80,10 +86,10 @@ void draw_tile(int y, int x, int powered) {
 
 }
 
-void draw_maze(int powered) {
+void draw_maze(int powered) { //draws the maze and colors the pellets red when powered up
     for (int i = 0; i < ROWS; i++) {
         for (int j = 0; j < COLS; j++) {
-            draw_tile(i, j, powered);
+            draw_tile(i, j, powered); 
         }
     }
 }
@@ -93,7 +99,7 @@ void spawnpowerups(void) { //spawns heart power ups
     while (spawn < POWERPELLET) { //while there are still power ups to spawn
         int x = rand() % ROWS; //random x position in the maze
         int y = rand() % COLS;  //random y position in the maze
-        if (maze[x][y] == L'.' && !(y == 1 && x == 2)) { //if the random position = pellet, replace with power up
+        if (maze[x][y] == L'.' && !(y == 1 && x == 1)) { //if the random position = pellet, replace with power up
             maze[x][y] = HEART;
             spawn++;
         }
@@ -101,13 +107,13 @@ void spawnpowerups(void) { //spawns heart power ups
 }
 void game_info(int score, time_t power_end) { //displays game info at the bottom of the maze
     
-    int remaining = (int)(power_end - time(NULL));
+    int remaining = (int)(power_end - time(NULL)); //calculates remaining time for power up
 
     attron(COLOR_PAIR(2) | A_BOLD); //turns on yellow color and bold text
     mvprintw(ROWS+1, 2, "Score: %d", score); //prints score
     attroff(COLOR_PAIR(2) | A_BOLD); //turns off yellow color and bold text
 
-    if (remaining > 0){
+    if (remaining > 0){ //if power up is active, display remaining time
         attron(COLOR_PAIR(2) | A_BOLD); //turns on yellow color and bold text
         mvprintw(ROWS + 1, 18, "POWER UP: %ds   ", remaining);    
         attroff(COLOR_PAIR(2) | A_BOLD); //turns off yellow color and bold text
@@ -133,8 +139,20 @@ void title_screen(WINDOW *win) { //uses window instead of default screen
 
     wattron(win, COLOR_PAIR(2) | A_BOLD); 
     mvwprintw(win, 4, 8, " \U0001f63a PAC-CAT🐈 "); //prints title with emojis
+    wattroff(win, COLOR_PAIR(2) | A_BOLD); 
+
+    wattron(win, COLOR_PAIR(3) | A_BOLD); 
+
+    mvwprintw(win, 7, 9, "WASD TO MOVE");
+    mvwprintw(win, 8, 5, "HEARTS ARE POWER UPS");
+    mvwprintw(win, 9, 2, "DON'T GET EATEN BY THE DOGS!");
+
+    wattroff(win, COLOR_PAIR(3) | A_BOLD);
+
+    wattron(win, COLOR_PAIR(2) | A_BOLD); 
+
     mvwprintw(win,13, 3, "..PRESS ANY KEY TO START..");
-    mvwprintw(win, 14, 11, "X TO QUIT");
+    mvwprintw(win, 1, 11, "X TO QUIT");
     wattroff(win, COLOR_PAIR(2) | A_BOLD);
     wrefresh(win); //refreshes the window to show the box
 
@@ -177,7 +195,7 @@ void eat_tile(int y, int x, int *score, time_t *power_end){
     } else if (maze[y][x] == HEART) {
         maze[y][x] = L' ';
         *score += 100; //increases score by 100
-        *power_end = time(NULL) + 4; //4 seconds of time to eat the dog
+        *power_end = time(NULL) + 10; //10 seconds of time to eat the cat
     }
 }
 
@@ -203,7 +221,7 @@ int main(void) {
     delwin(win);
     clear();
 
-    int y = 2, x = 1, key;//initializes the position of the cat and the key variable
+    int y = 1, x = 1, key;//initializes the position of the cat and the key variable
     const char *cat = "😺";
 
     const char *power_cat = "🐯"; // power up emoji 
