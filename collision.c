@@ -64,7 +64,7 @@ void dog_step(int *gy, int *gx, int cat_y, int cat_x) {
         *gy += sy;                            /* otherwise vertical */
 }
 
-void spawn_dogs(int gy[], int gx[]) {
+void spawn_dogs(int gy[], int gx[]) { //randomly spawns dogs in maze similar to how power ups are spawned
     int count = 0;
     while (count < NUM_DOGS) {
         int ry = rand() % ROWS;
@@ -77,7 +77,6 @@ void spawn_dogs(int gy[], int gx[]) {
         }
     }
 }
-
 
 
 int has_pellets_left(void) {
